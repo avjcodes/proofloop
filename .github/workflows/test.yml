@@ -6,7 +6,15 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Two operating systems on purpose. A test can pass because of the machine it ran
+    # on rather than because the thing it tested was true, and one runner cannot tell
+    # the difference. fail-fast is off so a red on one OS still reports the other.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
     steps:
       - uses: actions/checkout@v4
 
