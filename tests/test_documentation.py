@@ -248,3 +248,32 @@ def test_every_pytest_command_in_the_readme_selects_something() -> None:
         )
         assert result.returncode == 0, f"{command!r} failed to collect:\n{result.stdout}"
         assert "no tests ran" not in result.stdout, f"{command!r} selects no tests"
+
+
+def test_the_status_badge_points_at_a_workflow_that_exists() -> None:
+    """A badge for a workflow that is not there renders "no status" and reads as a pass.
+
+    This checks the claim the badge makes about this repository: that the workflow it
+    names is committed here. It cannot check what a remote service renders.
+    """
+    import re
+
+    badges = re.findall(r"!\[[^\]]*\]\((https://github\.com/\S+?/badge\.svg)\)", readme())
+    assert len(badges) == 1, "one status badge"
+
+    workflow = re.search(r"/actions/workflows/([^/]+)/badge\.svg", badges[0])
+    assert workflow, "the badge names a workflow file"
+    assert (REPO_ROOT / ".github" / "workflows" / workflow.group(1)).is_file()
+
+
+def test_the_workflow_runs_on_more_than_one_operating_system() -> None:
+    """A single runner cannot tell a real pass from one the machine happened to give.
+
+    This is here because a test once passed on Windows and failed on Linux for reasons
+    that had nothing to do with the code, and one runner would not have caught it.
+    """
+    workflow = (REPO_ROOT / ".github" / "workflows" / "test.yml").read_text(encoding="utf-8")
+
+    assert "ubuntu-latest" in workflow
+    assert "windows-latest" in workflow
+    assert "fail-fast: false" in workflow, "a red on one OS must not cancel the other"

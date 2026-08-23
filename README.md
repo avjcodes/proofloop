@@ -1,5 +1,7 @@
 # Proofloop
 
+[![test](https://github.com/avjcodes/proofloop/actions/workflows/test.yml/badge.svg)](https://github.com/avjcodes/proofloop/actions/workflows/test.yml)
+
 Proofloop is a command line harness for running a bounded agent. It splits a run
 into three lanes that plan, execute, and check separately, and it holds the whole
 run inside limits that stop it rather than warn. Every run leaves a structured
