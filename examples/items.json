@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "name": "example-catalog",
+    "description": "Hand written fixture used by the Proofloop demo and tests.",
+    "revised": "2026-08-23"
+  },
+  "items": [
+    { "id": "a1", "name": "Anchor bolt", "price": 4.29, "quantity": 40 },
+    { "id": "b2", "name": "Bench vise", "price": 12.55, "quantity": 3 },
+    { "id": "c3", "name": "Cable clamp", "price": 7.8, "quantity": 24 },
+    { "id": "d4", "name": "Drill index", "price": 19.99, "quantity": 2 },
+    { "id": "e5", "name": "Edge guard", "price": 6.5, "quantity": 15 },
+    { "id": "f6", "name": "Feeler gauge", "price": 10.42, "quantity": 8 }
+  ]
+}

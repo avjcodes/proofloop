@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "proofloop"
+version = "0.1.0"
+description = "Command line harness for bounded agent runs with typed tool use, independent checking, and audit logs."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Angel Valle Jr" }]
+keywords = ["agent", "llm", "tool-use", "evaluation", "audit-log"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+  "anthropic>=0.40",
+  "pydantic>=2.7",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/proofloop"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "."]
+
+[tool.ruff.lint]
+# E/F: pycodestyle and pyflakes. I: import order. B: common bugs.
+# UP: modern syntax. S: security lint, kept on because this project is about guardrails.
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+# Integration tests are deselected by default. `pytest` must never spend API money by
+# accident, and an environment with a key set is the normal case for a developer.
+addopts = "-q -m 'not integration'"
+markers = [
+  "integration: makes a live model request. Run with `pytest -m integration`.",
+]

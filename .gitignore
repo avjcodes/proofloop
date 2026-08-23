@@ -1,0 +1,10 @@
+runs/
+SPEC.md
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+.ruff_cache/
+
+workspace/
