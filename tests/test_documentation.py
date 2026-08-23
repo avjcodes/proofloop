@@ -277,3 +277,30 @@ def test_the_workflow_runs_on_more_than_one_operating_system() -> None:
     assert "ubuntu-latest" in workflow
     assert "windows-latest" in workflow
     assert "fail-fast: false" in workflow, "a red on one OS must not cancel the other"
+
+
+def test_the_reading_order_section_describes_the_files_accurately() -> None:
+    """The entry point section makes three checkable claims. Check them.
+
+    A reader who follows this section and finds it wrong about the first file has no
+    reason to trust the rest of the README.
+    """
+    import re
+
+    text = readme()
+    section = text[text.index("## Where to start reading") : text.index("## Why it exists")]
+
+    named = re.findall(r"\[([^\]]+)\]\(([^)]+)\)", section)
+    for label, target in named:
+        assert (REPO_ROOT / target).is_file(), f"{label} points at {target}, which is missing"
+
+    runner = (REPO_ROOT / "src" / "proofloop" / "runner.py").read_text(encoding="utf-8")
+    assert runner.count("while True") == 1, "the section promises one loop"
+    assert runner.count("return finish") == 8, "the section promises eight named exits"
+
+    from proofloop.models import RunStatus
+
+    assert len(list(RunStatus)) == 4, "the section promises four endings"
+
+    events = EXAMPLE_RUN.read_text(encoding="utf-8").strip().splitlines()
+    assert len(events) == 12, "the section promises twelve lines"

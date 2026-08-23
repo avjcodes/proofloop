@@ -14,6 +14,23 @@ Everything described below is implemented and tested. What is not here is listed
 under Limits, which is the section to read if you want to know what this does not
 do.
 
+## Where to start reading
+
+Three files, in this order.
+
+1. **[src/proofloop/runner.py](src/proofloop/runner.py)** is the loop. One `while True`
+   with eight named exits, so you can follow a run from the goal to one of its four
+   endings without leaving the file.
+2. **[src/proofloop/tools/registry.py](src/proofloop/tools/registry.py)** is the
+   execution boundary. Nothing reaches a tool without a registered name and validated
+   arguments, which is where this project's central claim is either true or it is not.
+3. **[examples/example-run.jsonl](examples/example-run.jsonl)** is twelve lines of what
+   one real run did, so you can check the first two files against something other than
+   their own description of themselves.
+
+After those, [docs/decisions.md](docs/decisions.md) has the reasoning behind each choice
+and what it cost.
+
 ## Why it exists
 
 An LLM agent picks its own tools and adapts when something fails. That is the
