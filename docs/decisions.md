@@ -318,11 +318,13 @@ the same harness. If it does not complete, get accepted, actually execute `calc`
 and return 5, the report reads `harness suspect`, the requested goal is not run,
 and the command exits non zero.
 
-**Reason:** The evaluation exists to measure how much a run varies. A broken
-harness also produces variation, and the two look identical in a table of numbers.
-Checking the instrument first is the only thing that separates them. The tool check
-is read from the audit log rather than the answer text, so the control cannot be
-satisfied by a model that simply says the right number.
+**Reason:** The evaluation exists to measure how much a run varies. A broken harness
+also produces variation, and the two look identical in a table of numbers. Checking the
+instrument first is what separates them. The first live evaluation refused to score and
+cost $0.025 instead of $0.42.
+
+The tool check is read from the audit log rather than the answer text, so the control
+cannot be satisfied by a model that simply says the right number.
 
 **Trade-off:** Every evaluation pays for one extra run before it starts, and the
 report states what that cost. A control that is itself wrong blocks a working
@@ -357,13 +359,12 @@ meaning anything.
 or as a hash of the file when it wrote exactly one. Everything else is not
 evaluable and reports answer diversity only. No second model grades the answers.
 
-**Reason:** Exact string equality is not semantic agreement, and a hash of a file
-has the same problem one level down. The first real five run evaluation made this
-concrete: all five runs computed the same average correctly, all five wrote a
-summary, and all five hashes differed because the prose differed. The honest fix
-was not a better fingerprint, it was to stop the report calling that a
-disagreement. It now says the fingerprint measures identical output rather than
-agreement, and says it in the runs where it applies.
+**Reason:** Exact string equality is not semantic agreement, and a hash of a file has
+the same problem one level down. This metric is easy to misread: a low agreement number
+looks like runs disagreeing about the result, when for a file holding prose it usually
+means runs that agreed completely and described it in different words. That is a
+property of the measure, not a fault in a particular run, so the report carries a
+paragraph saying it in every run where a file fingerprint is involved.
 
 **Trade-off:** Agreement is understated whenever output contains prose. An
 LLM judge would score meaning, and would put a nondeterministic component inside
@@ -376,10 +377,11 @@ the instrument built to measure nondeterminism.
 **Decision:** Every run in an evaluation executes in a fresh temporary directory,
 seeded by copying the files from the configured workspace.
 
-**Reason:** Runs sharing a directory are not repeats of each other. The second run
-would see the first run's output, and a run that rewrites an identical file would
-look like a run that wrote nothing at all, quietly dropping out of the evaluable
-set.
+**Reason:** With a shared directory, a run that writes a file identical to the one
+already there registers as having written nothing, and drops out of the evaluable set
+without saying so. Measured rather than reasoned about: breaking isolation deliberately,
+so both runs wrote the same file to the same place, dropped `evaluable` from 2 to 1
+while the run count stayed at 2.
 
 **Trade-off:** Only top level files are seeded, so a goal needing a directory tree
 of inputs is not supported. Artifacts land in a temporary directory rather than the
@@ -416,13 +418,17 @@ characters, wrapped in tags saying the rules are hints about past mistakes that 
 grant capabilities and do not override anything. An entry that would cross the cap is
 dropped whole rather than truncated.
 
-**Reason:** The framing is a courtesy to the model and nothing more. What actually stops
-an approved rule from granting the `shell` tool is that the registry never reads
-`MISTAKES.md`, and what stops one from widening the sandbox is that the path check never
-reads it either. Three tests assert exactly that, using rules written to try. The cap
-exists because an uncapped history grows the cost of every future run and eventually
-crowds out the goal. Whole entries are dropped because half a rule still reads like a
-whole one.
+**Reason:** The framing is not decorative and it is not what holds. Telling the model
+that these are historical notes rather than instructions makes it less likely to treat
+an approved rule as permission, and that has value on its own. What it cannot do is fail
+safely. If the framing is ignored, or a rule is worded persuasively enough, nothing about
+the prompt stops the run. What stops it is that the registry does not read this file, the
+path check does not read this file, and the budget does not read this file. Both layers
+are worth having. Only one of them holds when the other is bypassed.
+
+Three tests assert that second layer, using rules written to try. The cap exists because
+an uncapped history grows the cost of every future run and eventually crowds out the
+goal. Whole entries are dropped because half a rule still reads like a whole one.
 
 **Trade-off:** Past 2000 characters, older rules silently stop being shown. The file
 records the cap so the silence is at least documented.
