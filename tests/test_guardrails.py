@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from proofloop.audit import AuditLog, Scrubber
 from proofloop.budgets import BudgetTracker
 from proofloop.executor import Executor, format_evidence
@@ -32,8 +34,21 @@ def raw_log(options: RunOptions, run_id: str) -> str:
 # Audit logging
 
 
-def test_the_log_contains_no_host_paths(options: RunOptions) -> None:
-    """A run log is publishable. It must not carry the operator's home directory."""
+def test_the_log_contains_no_host_paths(
+    options: RunOptions, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A run log is publishable. It must not carry the operator's home directory.
+
+    The home directory is pinned to the directory the workspace actually lives in, so
+    this asserts the same thing on every platform. An earlier version asserted `~`
+    appeared in the log without arranging for the workspace to be under the home
+    directory at all. That held on Windows, where the pytest temporary directory sits
+    under the user profile, and failed on Linux, where it sits under /tmp. It passed
+    locally and went red on CI.
+    """
+    real_home = Path.home()
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+
     client = ScriptedModelClient(
         [
             plan(("Write a note", "write_file")),
@@ -45,8 +60,9 @@ def test_the_log_contains_no_host_paths(options: RunOptions) -> None:
     summary = run_goal(GOAL, client, options)
     text = raw_log(options, summary.run_id)
 
-    assert str(Path.home()) not in text
-    assert str(Path.home()).replace("\\", "/") not in text
+    assert str(tmp_path) not in text, "the home directory was written out in full"
+    assert str(tmp_path).replace("\\", "/") not in text
+    assert str(real_home) not in text, "the operator's real home leaked as well"
     assert "~" in text, "the home directory is reported as ~, not spelled out"
     assert "workspace" in text, "the workspace is still named, just not as a host path"
 
